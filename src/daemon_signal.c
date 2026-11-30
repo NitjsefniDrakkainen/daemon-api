@@ -1,4 +1,4 @@
-#define _POSIX_C_SOURCE 200809L
+#define _POSIX_C_SOURCE    200809L
 
 #include "daemon_signal.h"
 
@@ -19,24 +19,24 @@ static int daemon_signal_initialized = 0;
 /* Public functions                                                           */
 /* -------------------------------------------------------------------------- */
 
-int daemonSignalInit(void)
+int daemonSignalInit( void )
 {
     int result;
 
-    if (daemon_signal_initialized != 0)
+    if( daemon_signal_initialized != 0 )
     {
         errno = EALREADY;
         return -1;
     }
 
-    if (sigemptyset(&daemon_signal_set) < 0)
+    if( sigemptyset( &daemon_signal_set ) < 0 )
     {
         return -1;
     }
 
-    if ((sigaddset(&daemon_signal_set, SIGTERM) < 0) ||
-        (sigaddset(&daemon_signal_set, SIGINT) < 0) ||
-        (sigaddset(&daemon_signal_set, SIGHUP) < 0))
+    if( ( sigaddset( &daemon_signal_set, SIGTERM ) < 0 ) ||
+        ( sigaddset( &daemon_signal_set, SIGINT ) < 0 ) ||
+        ( sigaddset( &daemon_signal_set, SIGHUP ) < 0 ) )
     {
         return -1;
     }
@@ -45,11 +45,11 @@ int daemonSignalInit(void)
      * Block managed signals in the calling thread.
      * New threads will inherit this signal mask.
      */
-    result = pthread_sigmask(SIG_BLOCK,
-                             &daemon_signal_set,
-                             &daemon_previous_mask);
+    result = pthread_sigmask( SIG_BLOCK,
+                              &daemon_signal_set,
+                              &daemon_previous_mask );
 
-    if (result != 0)
+    if( result != 0 )
     {
         errno = result;
         return -1;
@@ -60,12 +60,12 @@ int daemonSignalInit(void)
     return 0;
 }
 
-int daemonSignalWait(daemon_signal_t *signal)
+int daemonSignalWait( daemon_signal_t * signal )
 {
     int signal_number;
     int result;
 
-    if ((signal == NULL) || (daemon_signal_initialized == 0))
+    if( ( signal == NULL ) || ( daemon_signal_initialized == 0 ) )
     {
         errno = EINVAL;
         return -1;
@@ -73,15 +73,15 @@ int daemonSignalWait(daemon_signal_t *signal)
 
     *signal = DAEMON_SIGNAL_NONE;
 
-    result = sigwait(&daemon_signal_set, &signal_number);
+    result = sigwait( &daemon_signal_set, &signal_number );
 
-    if (result != 0)
+    if( result != 0 )
     {
         errno = result;
         return -1;
     }
 
-    switch (signal_number)
+    switch( signal_number )
     {
         case SIGTERM:
         case SIGINT:
@@ -100,11 +100,11 @@ int daemonSignalWait(daemon_signal_t *signal)
     return 0;
 }
 
-int daemonSignalDeinit(void)
+int daemonSignalDeinit( void )
 {
     int result;
 
-    if (daemon_signal_initialized == 0)
+    if( daemon_signal_initialized == 0 )
     {
         errno = EINVAL;
         return -1;
@@ -113,11 +113,11 @@ int daemonSignalDeinit(void)
     /*
      * Restore the calling thread's original signal mask.
      */
-    result = pthread_sigmask(SIG_SETMASK,
-                             &daemon_previous_mask,
-                             NULL);
+    result = pthread_sigmask( SIG_SETMASK,
+                              &daemon_previous_mask,
+                              NULL );
 
-    if (result != 0)
+    if( result != 0 )
     {
         errno = result;
         return -1;
